@@ -600,6 +600,13 @@ v-show="state=='select_network'"
         <span>Receive</span>
       </router-link>
 
+      <router-link to="/address-book"
+      class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-white/70 hover:text-white hover:bg-white/[0.12] transition-all text-sm font-medium mb-0.5"
+      active-class="nav-item-active">
+        <PhAddressBook :size="19" weight="duotone" class="shrink-0" />
+        <span>Address Book</span>
+      </router-link>
+
       <router-link to="/history"
       class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-white/70 hover:text-white hover:bg-white/[0.12] transition-all text-sm font-medium mb-0.5"
       active-class="nav-item-active">
@@ -735,7 +742,7 @@ v-show="state=='select_network'"
     import {
         PhHouse, PhWallet, PhPaperPlaneTilt, PhArrowCircleDown,
         PhClockCounterClockwise, PhDatabase, PhTerminalWindow,
-        PhGearSix, PhInfo, PhList, PhX
+        PhGearSix, PhInfo, PhList, PhX, PhAddressBook
     } from '@phosphor-icons/vue';
     const Toast = Swal.mixin({
         toast: true,
@@ -749,7 +756,7 @@ v-show="state=='select_network'"
           NetworkSelector, SettingsView, TitleBar,
           PhHouse, PhWallet, PhPaperPlaneTilt, PhArrowCircleDown,
           PhClockCounterClockwise, PhDatabase, PhTerminalWindow,
-          PhGearSix, PhInfo, PhList, PhX
+          PhGearSix, PhInfo, PhList, PhX, PhAddressBook
       },
       data() {
         const networks = [

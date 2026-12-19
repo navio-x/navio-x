@@ -10,6 +10,7 @@ import About from "../views/about.vue";
 import History from "../views/history.vue";
 import Staking from "../views/staking.vue";
 import Peers from "../views/peers.vue";
+import AddressBook from "../views/address_book.vue";
 import Trade from "../views/trade.vue";
 import Assets from "../views/assets.vue";
 
@@ -33,6 +34,11 @@ const routes = [
   path: "/receive",
   name: "Receive",
   component: Receive,
+},
+{
+  path: "/address-book",
+  name: "AddressBook",
+  component: AddressBook,
 },
 {
   path: "/history",

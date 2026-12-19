@@ -25,9 +25,14 @@
 
         <!-- Address -->
         <div class="mb-4">
-          <label class="flex items-center gap-2 mb-1.5 text-xs font-semibold uppercase tracking-widest text-white/70">
-            Recipient Address
-          </label>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-semibold uppercase tracking-widest text-white/70">Recipient Address</label>
+            <button v-if="savedAddresses.length" type="button" @click="showPicker = true"
+              class="inline-flex items-center gap-1 text-[11px] text-violet-400 hover:text-violet-300 transition-colors focus:outline-none">
+              <PhAddressBook :size="14" />
+              Address Book
+            </button>
+          </div>
           <textarea
             v-model="address"
             rows="4"
@@ -155,6 +160,35 @@
       @cancel="showUnlockModal = false"
     />
 
+    <!-- Address book picker -->
+    <transition name="fade" appear>
+      <div v-if="showPicker" @click.self="showPicker = false"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+        <div role="dialog" aria-modal="true" aria-label="Select an address"
+          class="text-white rounded-2xl p-6 w-full max-w-md mx-4 shadow-2xl border border-white/[0.18]"
+          style="background: linear-gradient(160deg, rgba(40,30,78,0.98) 0%, rgba(24,30,62,0.98) 100%); backdrop-filter: blur(24px);">
+          <h2 class="text-lg font-semibold mb-4">Select an Address</h2>
+          <div class="max-h-[50vh] overflow-y-auto space-y-2 mb-5">
+            <button v-for="entry in savedAddresses" :key="entry.id" type="button" @click="pickAddress(entry)"
+              class="block w-full text-left rounded-xl px-3 py-2.5 border border-white/[0.12] hover:bg-white/[0.10] transition-colors focus:outline-none">
+              <span class="block text-sm font-medium truncate">{{ entry.label }}</span>
+              <span class="block text-xs font-mono text-white/60 break-all">{{ entry.address }}</span>
+            </button>
+          </div>
+          <button type="button" @click="showPicker = false" class="w-full px-4 py-2.5 rounded-xl text-sm glass-btn-secondary transition duration-200">
+            Cancel
+          </button>
+        </div>
+      </div>
+    </transition>
+
+    <!-- Offer to save the address that was just paid -->
+    <AddressBookForm v-if="addressToSave" title="Add to Address Book?"
+      description="Save this recipient so you can pick it next time."
+      cancel-text="No Thanks" address-locked
+      :network="network" :entry="{ address: addressToSave }"
+      @saved="addressToSave = ''" @close="addressToSave = ''" />
+
     <!-- Modal -->
     <transition name="fade" appear>
       <div v-if="showModal" @keydown.esc="showModal = false" tabindex="0"
@@ -226,9 +260,12 @@
   import '@sweetalert2/theme-dark/dark.scss';
   import NoWalletSelected from '../components/NoWalletSelected.vue';
   import WalletUnlock from '../components/WalletUnlock.vue';
+  import AddressBookForm from '../components/AddressBookForm.vue';
+  import { PhAddressBook } from '@phosphor-icons/vue';
+  import { findByAddress, getAddressBook } from '../stores/addressBook.js';
 
   export default {
-    components: { NoWalletSelected, WalletUnlock },
+    components: { NoWalletSelected, WalletUnlock, AddressBookForm, PhAddressBook },
     data() {
       return {
         address: "",
@@ -240,8 +277,14 @@
         showModal: false,
         isLoading: false,
         showUnlockModal: false,
+        showPicker: false,
+        addressToSave: "",
         balance: null
       };
+    },
+    computed: {
+      network() { return this.$store.state.network || 'mainnet'; },
+      savedAddresses() { return getAddressBook(this.network); }
     },
     mounted() {
       window.addEventListener('keydown', this.handleKeydown);
@@ -252,7 +295,14 @@
     },
     methods: {
       handleKeydown(e) {
-        if (e.key === 'Escape') this.showModal = false;
+        if (e.key === 'Escape') {
+          this.showModal = false;
+          this.showPicker = false;
+        }
+      },
+      pickAddress(entry) {
+        this.address = entry.address;
+        this.showPicker = false;
       },
       fetchBalance() {
         this.client.getBalances().then(r => { this.balance = r; }).catch(() => {});
@@ -303,6 +353,7 @@
                   confirmButtonText: 'OK'
                 });
               } else {
+                const sentTo = this.address.trim();
                 this.address = "";
                 this.amount = "";
                 this.memo = "";
@@ -316,6 +367,8 @@
                   text: r[0],
                   icon: 'success',
                   confirmButtonText: 'OK'
+                }).then(() => {
+                  if (!findByAddress(this.network, sentTo)) this.addressToSave = sentTo;
                 });
               }
             })

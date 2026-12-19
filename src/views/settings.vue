@@ -167,7 +167,7 @@
       <!-- Clear Settings -->
       <div class="w-full p-5 glass-card rounded-xl">
         <h5 class="mb-1 text-base font-semibold text-white">Clear Settings</h5>
-        <p class="mb-3 text-sm text-white/60">Reset all saved Navio X application preferences.</p>
+        <p class="mb-3 text-sm text-white/60">Reset all saved Navio X application preferences. Your address book is kept.</p>
         <button v-on:click="clear()" class="inline-flex items-center gap-1.5 py-1.5 px-3 text-sm font-medium text-white rounded-lg glass-btn-secondary focus:outline-none">
           Clear
         </button>
@@ -190,6 +190,7 @@
 </template>
 
 <script>
+  import { clearStorageExceptAddressBook } from '../stores/addressBook.js';
   import { ipcRenderer } from 'electron';
   import Swal from 'sweetalert2';
   import '@sweetalert2/theme-dark/dark.scss';
@@ -332,7 +333,7 @@
       },
       clear:function()
       {
-        localStorage.clear();
+        clearStorageExceptAddressBook();
         ipcRenderer.invoke('clear-setup-complete');
         Toast.fire({
           theme:'dark',
