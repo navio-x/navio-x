@@ -731,6 +731,7 @@ v-show="state=='select_network'"
     import NetworkSelector from './views/network.vue';
     import SettingsView from './views/settings.vue';
     import TitleBar from './components/TitleBar.vue';
+    import { trackClient } from './stores/rpcStats.js';
     import {
         PhHouse, PhWallet, PhPaperPlaneTilt, PhArrowCircleDown,
         PhClockCounterClockwise, PhDatabase, PhTerminalWindow,
@@ -1301,14 +1302,14 @@ methods: {
     let vm=this;
     if(this.username&&this.password)
     {
-        this.app.appContext.app.config.globalProperties.client=new Client(
+        this.app.appContext.app.config.globalProperties.client=trackClient(new Client(
         {
             host:this.host,
             port: this.port,
             username:this.username,
             password:this.password,
             wallet: this.$store.state.active_wallet || undefined,
-        });
+        }));
         const _navioWalletMethods = [
             'sendtoblsctaddress', 'getwalletinfo', 'walletpassphrase', 'walletlock',
             'stakelock', 'stakeunlock', 'abortrescan', 'getblsctseed', 'getblsctauditkey',

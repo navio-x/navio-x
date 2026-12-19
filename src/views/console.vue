@@ -1,6 +1,14 @@
 <template>
   <div class="h-full w-full flex flex-col px-4 pb-4 bg-transparent">
-    <div class="py-3 text-xs text-gray-300 text-right">Ctrl+L to clear</div>
+    <div class="py-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs text-gray-300">
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1" title="RPC totals since the app was opened">
+        <span>RPC sent: <span class="font-mono text-white">{{ rpcStats.sent.toLocaleString() }}</span></span>
+        <span>Received: <span class="font-mono text-emerald-400">{{ rpcStats.received.toLocaleString() }}</span></span>
+        <span>Waiting: <span class="font-mono text-violet-300">{{ (rpcStats.sent - rpcStats.received - rpcStats.failed).toLocaleString() }}</span></span>
+        <span>No response: <span class="font-mono" :class="rpcStats.failed ? 'text-orange-400' : 'text-white'">{{ rpcStats.failed.toLocaleString() }}</span></span>
+      </div>
+      <span>Ctrl+L to clear</span>
+    </div>
     <div id="result" class="flex flex-1 text-white overflow-auto glass-card rounded-xl p-4" @contextmenu.prevent="openContextMenu">
       <div v-html="result" class="scroll-auto scroll-smooth">
       </div>
@@ -30,6 +38,7 @@
 <script>
   import Swal from 'sweetalert2';
   import Autocomplete from '../components/AutoComplete.vue';
+  import { rpcStats } from '../stores/rpcStats.js';
   import '@sweetalert2/theme-dark/dark.scss';
 
   export default {
@@ -40,6 +49,7 @@
     return {
       result: this.$store.state.console_log,
       cmd:undefined,
+      rpcStats,
       items:['help','getblockchaininfo','liststakedcommitments'],
       contextMenu: { visible: false, x: 0, y: 0 }
     }
