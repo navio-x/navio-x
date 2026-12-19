@@ -86,7 +86,7 @@
         <h1 class="mt-5 mb-4 text-4xl font-extrabold tracking-tight leading-none text-white md:text-5xl lg:text-6xl dark:text-white brand">Navio X</h1>
         <p class="mb-8 text-lg font-normal text-gray-300 sm:px-16 lg:px-48 dark:text-gray-200">Connection error</p>
         <p class="mt-5 mb-8 text-sm font-normal text-gray-300 sm:px-16 lg:px-48 dark:text-gray-300">Unable to connect to Navio daemon. Please make sure that the Navio daemon is running and the RPC connection information (rpcuser & rpcpassword) matches the information you entered. Below you can find the command line required to run the Navio daemon (Linux/macOS example).</p>
-        <code class="mt-10 p-5 text-sm border text-white glass-card rounded-lg">screen ./naviod --printtoconsole --walletcrosschain -rpcuser=<span class="text-blue-500">username</span> -rpcpassword=<span class="text-blue-500">password</span></code>
+        <code class="mt-10 p-5 text-sm border text-white glass-card rounded-lg">screen ./naviod --printtoconsole --walletcrosschain -rpcworkqueue=128 -rpcthreads=8 -rpcuser=<span class="text-blue-500">username</span> -rpcpassword=<span class="text-blue-500">password</span></code>
         <div class="mt-10 flex flex-col space-y-4 sm:flex-row sm:justify-center sm:space-y-0">
             <button v-on:click="state='setup'" class="inline-flex justify-center items-center py-3 px-5 text-base font-medium text-center text-white rounded-lg bg-blue-700 hover:bg-blue-800 focus:ring-4 focus:ring-blue-300 dark:focus:ring-blue-900">
                 Try Again
@@ -614,20 +614,6 @@ v-show="state=='select_network'"
         <span>Staking</span>
       </router-link>
 
-      <router-link to="/trade"
-      class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-white/70 hover:text-white hover:bg-white/[0.12] transition-all text-sm font-medium mb-0.5"
-      active-class="nav-item-active">
-        <PhArrowsLeftRight :size="19" weight="duotone" class="shrink-0" />
-        <span>Trade</span>
-      </router-link>
-
-      <router-link to="/assets"
-      class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-white/70 hover:text-white hover:bg-white/[0.12] transition-all text-sm font-medium"
-      active-class="nav-item-active">
-        <PhCoins :size="19" weight="duotone" class="shrink-0" />
-        <span>Assets</span>
-      </router-link>
-
       <div class="my-3 border-t border-white/[0.14]"></div>
       <p class="px-3 mb-1.5 text-[10px] font-semibold uppercase tracking-widest text-white/45">Tools</p>
 
@@ -748,7 +734,7 @@ v-show="state=='select_network'"
     import {
         PhHouse, PhWallet, PhPaperPlaneTilt, PhArrowCircleDown,
         PhClockCounterClockwise, PhDatabase, PhTerminalWindow,
-        PhGearSix, PhInfo, PhList, PhX, PhArrowsLeftRight, PhCoins
+        PhGearSix, PhInfo, PhList, PhX
     } from '@phosphor-icons/vue';
     const Toast = Swal.mixin({
         toast: true,
@@ -762,7 +748,7 @@ v-show="state=='select_network'"
           NetworkSelector, SettingsView, TitleBar,
           PhHouse, PhWallet, PhPaperPlaneTilt, PhArrowCircleDown,
           PhClockCounterClockwise, PhDatabase, PhTerminalWindow,
-          PhGearSix, PhInfo, PhList, PhX, PhArrowsLeftRight, PhCoins
+          PhGearSix, PhInfo, PhList, PhX
       },
       data() {
         const networks = [
@@ -887,10 +873,34 @@ methods: {
         ipcRenderer.invoke('save-network', net.name);
         this.state = isWeb ? 'setup' : 'select_daemon_method';
     },
+    startSidebarPolling: function() {
+        // connect() can run more than once, so drop any loops from an earlier run.
+        (this._sidebarPolls || []).forEach((poll) => { poll.active = false; clearTimeout(poll.timer); });
+        this._sidebarPolls = [];
+        // Chained via setTimeout (not setInterval) so a slow/stuck naviod call
+        // never causes the next tick to pile another request on top of it.
+        const startPoll = (fn, intervalMs, immediate) => {
+            const poll = { active: true, timer: undefined };
+            const run = () => {
+                Promise.resolve(fn()).finally(() => {
+                    if (poll.active) poll.timer = setTimeout(run, intervalMs);
+                });
+            };
+            this._sidebarPolls.push(poll);
+            if (immediate) run();
+            else poll.timer = setTimeout(run, intervalMs);
+        };
+        startPoll(this.getBlockChainInfo, 3000, true);
+        startPoll(this.getNetworkInfo, 15000, true);
+        // Mempool size only needs to be roughly fresh for the sidebar label.
+        startPoll(this.getRawMempool, 5000, false);
+        // ~120s average block time — 20s gives 6 checks/block without hammering the node.
+        startPoll(this.getBestBlockTime, 20000, false);
+    },
     getBlockChainInfo: function() {
         const batch = [{ method: "getblockchaininfo" }];
         let vm=this;
-        this.client.command(batch).then((r) => 
+        return this.client.command(batch).then((r) => 
         {
             vm.chain=r[0].chain;
             vm.blocks=r[0].blocks;
@@ -899,7 +909,7 @@ methods: {
             if (!vm.$store.state.active_wallet)
             {
                 console.log("Listing wallets...");
-                this.client.command([{ method: "listwallets" }]).then((r) => 
+                return this.client.command([{ method: "listwallets" }]).then((r) => 
                 {
                     console.log(r);
                     console.log("Loaded wallets : " + r.length);
@@ -920,7 +930,7 @@ methods: {
     getNetworkInfo: function() {
         const batch = [{ method: "getnetworkinfo" }];
         let vm=this;
-        this.client.command(batch).then((r) =>
+        return this.client.command(batch).then((r) =>
         {
             vm.networkinfo=r[0];
             //console.log(r);
@@ -934,7 +944,7 @@ methods: {
         // and it's an unnecessary RPC round-trip on a daemon that's already busy.
         if (this.blocks != this.headers) return;
         let vm=this;
-        this.client.command([{ method: "getbestblockhash" }]).then((r) =>
+        return this.client.command([{ method: "getbestblockhash" }]).then((r) =>
         {
             const hash = r[0];
             if (!hash) return null;
@@ -964,7 +974,7 @@ methods: {
         if (this.blocks != this.headers) return;
         const batch = [{ method: "getrawmempool" }];
         let vm=this;
-        this.client.command(batch).then((r) =>
+        return this.client.command(batch).then((r) =>
         {
             vm.mempoolTxids = Array.isArray(r[0]) ? r[0] : [];
         }).catch((r) =>
@@ -1374,15 +1384,7 @@ methods: {
             vm.$store.commit('set_network',vm.network);
             vm.$store.commit('set_rpcuser',vm.username);
             vm.$store.commit('set_rpcpassword',vm.password);
-            var intervalId = window.setInterval(function()
-            {
-                vm.getBlockChainInfo();
-                vm.getNetworkInfo();
-            }, 1000);
-            // Mempool size only needs to be roughly fresh for the sidebar label.
-            window.setInterval(function() { vm.getRawMempool(); }, 5000);
-            // ~120s average block time — 20s gives 6 checks/block without hammering the node.
-            window.setInterval(function() { vm.getBestBlockTime(); }, 20000);
+            vm.startSidebarPolling();
         }).catch((r) =>
         {
             this.state='connection_error';
