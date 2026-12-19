@@ -662,31 +662,37 @@ v-show="state=='select_network'"
       <span class="text-white/90 font-medium truncate max-w-[10rem]" :title="$store.state.active_wallet">{{ $store.state.active_wallet || 'No wallet selected' }}</span>
     </span>
     <span class="flex items-center gap-2">
-      <span>{{ blocks == headers ? 'Synced' : 'Syncing...' }}</span>
+      <span class="flex items-center gap-1.5">
+        <component :is="blocks == headers ? 'PhCheckCircle' : 'PhArrowsClockwise'" :size="14" class="shrink-0" :class="{ 'animate-spin': blocks != headers }" aria-hidden="true" />
+        {{ blocks == headers ? 'Synced' : 'Syncing...' }}
+      </span>
       <span class="w-16 bg-white/[0.16] rounded-full h-1">
         <span class="block h-1 rounded-full transition-all duration-500 progress-gradient" :style="{ width: get_sync_percent() + '%' }"></span>
       </span>
       <span :class="blocks == headers ? 'text-emerald-400' : 'text-violet-400'" class="font-semibold">{{ get_sync_percent() }}%</span>
     </span>
-    <span>
+    <span class="flex items-center gap-1.5">
+      <PhCube :size="14" class="shrink-0" aria-hidden="true" />
       <a href="https://blocks.nav.io" target="_blank" rel="noopener" class="hover:text-white/80 transition-colors">Blocks</a>
-      <span class="font-mono ml-1.5">
+      <span class="font-mono">
         <span class="text-white/80">{{ blocks.toLocaleString() }}</span>
         <span class="text-white/45 mx-1">/</span>
         <span :class="blocks == headers ? 'text-emerald-400/70' : 'text-violet-400/70'">{{ headers.toLocaleString() }}</span>
       </span>
     </span>
-    <span v-if="lastBlockTime">Last block <span class="font-mono text-white/80 ml-1" :title="new Date(lastBlockTime * 1000).toLocaleString()">{{ format_time_ago(lastBlockTime) }}</span></span>
-    <span>Difficulty <span class="font-mono text-white/80 ml-1" :title="difficulty">{{ format_difficulty(difficulty) }}</span></span>
-    <span v-if="mempoolTxids.length">Mempool
-      <button type="button" @click="show_mempool()" class="font-mono text-violet-300 hover:text-violet-200 transition-colors focus:outline-none ml-1">{{ mempoolTxids.length }} tx</button>
+    <span v-if="lastBlockTime" class="flex items-center gap-1.5"><PhClock :size="14" class="shrink-0" aria-hidden="true" />Last block <span class="font-mono text-white/80" :title="new Date(lastBlockTime * 1000).toLocaleString()">{{ format_time_ago(lastBlockTime) }}</span></span>
+    <span class="flex items-center gap-1.5"><PhGauge :size="14" class="shrink-0" aria-hidden="true" />Difficulty <span class="font-mono text-white/80" :title="difficulty">{{ format_difficulty(difficulty) }}</span></span>
+    <span v-if="mempoolTxids.length" class="flex items-center gap-1.5"><PhStack :size="14" class="shrink-0" aria-hidden="true" />Mempool
+      <button type="button" @click="show_mempool()" class="font-mono text-violet-300 hover:text-violet-200 transition-colors focus:outline-none">{{ mempoolTxids.length }} tx</button>
     </span>
     <span class="flex items-center gap-4 ml-auto">
-      <router-link to="/peers" class="text-white/90 hover:text-white/80 transition-colors" :title="'Protocol: ' + networkinfo.protocolversion">
+      <router-link to="/peers" class="flex items-center gap-1.5 text-white/90 hover:text-white/80 transition-colors" :title="'Protocol: ' + networkinfo.protocolversion">
+        <PhShareNetwork :size="14" class="shrink-0" aria-hidden="true" />
         {{ networkinfo.connections ? networkinfo.connections + ' peer' + (networkinfo.connections > 1 ? 's' : '') : 'No peers' }}
       </router-link>
-      <span class="capitalize font-medium">{{ chain }}</span>
-      <span v-if="networkinfo.subversion" class="flex items-center gap-1">
+      <span class="flex items-center gap-1.5 capitalize font-medium"><PhGlobe :size="14" class="shrink-0" aria-hidden="true" />{{ chain }}</span>
+      <span v-if="networkinfo.subversion" class="flex items-center gap-1.5">
+        <PhTag :size="14" class="shrink-0" aria-hidden="true" />
         <span class="text-white/45">{{ formatSubversion(networkinfo.subversion) }}</span>
         <button v-if="latestRelease && isLatestVersion()" @click="show_release_notes(latestRelease, { upToDate: true })" type="button"
           class="text-emerald-400 hover:text-emerald-300 transition-colors focus:outline-none" title="You are using the latest version of Navio Core">
@@ -731,7 +737,9 @@ v-show="state=='select_network'"
     import {
         PhHouse, PhWallet, PhPaperPlaneTilt, PhArrowCircleDown,
         PhClockCounterClockwise, PhDatabase, PhTerminalWindow,
-        PhGearSix, PhInfo, PhList, PhX, PhAddressBook
+        PhGearSix, PhInfo, PhList, PhX, PhAddressBook,
+          PhCheckCircle, PhArrowsClockwise, PhCube, PhClock, PhGauge, PhStack,
+          PhShareNetwork, PhGlobe, PhTag
     } from '@phosphor-icons/vue';
     const Toast = Swal.mixin({
         toast: true,
@@ -745,7 +753,9 @@ v-show="state=='select_network'"
           NetworkSelector, SettingsView, TitleBar,
           PhHouse, PhWallet, PhPaperPlaneTilt, PhArrowCircleDown,
           PhClockCounterClockwise, PhDatabase, PhTerminalWindow,
-          PhGearSix, PhInfo, PhList, PhX, PhAddressBook
+          PhGearSix, PhInfo, PhList, PhX, PhAddressBook,
+          PhCheckCircle, PhArrowsClockwise, PhCube, PhClock, PhGauge, PhStack,
+          PhShareNetwork, PhGlobe, PhTag
       },
       data() {
         const networks = [
