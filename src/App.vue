@@ -549,8 +549,8 @@ v-show="state=='select_network'"
 <div id="nav" v-show="state=='ready'">
   <!-- Mobile menu toggle (hidden at sm and up, where the sidebar is always visible) -->
   <button type="button" @click="sidebarOpen = !sidebarOpen"
-    class="sm:hidden fixed left-3 z-50 inline-flex items-center justify-center w-9 h-9 rounded-lg glass-btn-secondary text-white focus:outline-none"
-    :class="isWeb ? 'top-3' : 'top-11'"
+    class="sm:hidden fixed z-50 inline-flex items-center justify-center w-9 h-9 rounded-lg glass-btn-secondary text-white focus:outline-none"
+    :class="[sidebarOpen ? 'left-5' : 'left-3', isWeb ? (sidebarOpen ? 'top-5' : 'top-3') : (sidebarOpen ? 'top-14' : 'top-11')]"
     aria-label="Toggle menu" :aria-expanded="sidebarOpen">
     <PhX v-if="sidebarOpen" :size="20" weight="bold" />
     <PhList v-else :size="20" weight="bold" />
@@ -559,19 +559,20 @@ v-show="state=='select_network'"
   <!-- Backdrop for the mobile off-canvas sidebar -->
   <div v-if="sidebarOpen" @click="sidebarOpen = false" class="sm:hidden fixed inset-0 z-30 bg-black/50"></div>
 
+  <!-- Floating panel: 12px from the window edge, the title bar (36px) and the status bar -->
   <aside id="default-sidebar"
-    class="fixed left-0 z-40 w-64 flex flex-col sidebar-glass transition-transform duration-300 ease-in-out sm:translate-x-0"
-    :class="[isWeb ? 'top-0 h-screen' : 'top-9 h-[calc(100vh-36px)]', sidebarOpen ? 'translate-x-0' : '-translate-x-full']"
+    class="fixed left-3 bottom-14 z-40 w-60 flex flex-col overflow-hidden rounded-2xl sidebar-glass transition-transform duration-300 ease-in-out sm:translate-x-0"
+    :class="[isWeb ? 'top-3' : 'top-12', sidebarOpen ? 'translate-x-0' : '-translate-x-[calc(100%+1.5rem)]']"
     aria-label="Sidebar">
 
     <!-- Ambient glow blobs -->
-    <div class="pointer-events-none absolute inset-0 overflow-hidden rounded-none">
+    <div class="pointer-events-none absolute inset-0 overflow-hidden">
       <div class="absolute -top-10 left-1/2 -translate-x-1/2 w-48 h-48 bg-violet-600/20 rounded-full blur-3xl"></div>
       <div class="absolute bottom-32 -left-8 w-36 h-36 bg-blue-600/15 rounded-full blur-3xl"></div>
   </div>
 
   <!-- Main nav -->
-  <nav class="relative flex-1 overflow-y-auto px-3 pt-16 sm:pt-4 pb-2">
+  <nav class="relative flex-1 overflow-y-auto px-3 pt-14 sm:pt-3 pb-3">
       <router-link to="/home"
       class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-white/70 hover:text-white hover:bg-white/[0.12] transition-all text-sm font-medium mb-0.5"
       active-class="nav-item-active">
@@ -646,16 +647,47 @@ v-show="state=='select_network'"
       </router-link>
 </nav>
 
-<!-- Status card -->
-<div class="relative px-3 py-4 border-t border-white/[0.14] shrink-0">
-  <div v-if="chain" class="status-glass rounded-xl px-3 py-3 space-y-2.5">
-    <div class="flex items-center justify-between gap-2 min-w-0">
-      <div class="flex items-center gap-2 min-w-0">
-        <span :class="$store.state.active_wallet ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]' : 'bg-white/20'" class="w-1.5 h-1.5 rounded-full shrink-0 transition-all"></span>
-        <span class="text-xs text-white/90 truncate font-medium">{{ $store.state.active_wallet || 'No wallet selected' }}</span>
-      </div>
-      <span v-if="networkinfo.subversion" class="flex items-center gap-1 shrink-0">
-        <span class="text-[10px] text-white/35">{{ formatSubversion(networkinfo.subversion) }}</span>
+</aside>
+
+<div class="sm:ml-64 overflow-y-auto" :class="isWeb ? 'h-[calc(100vh-56px)] pt-16 sm:pt-0' : 'h-[calc(100vh-92px)] mt-9 pt-14 sm:pt-0'">
+  <router-view />
+</div>
+
+<!-- Floating status bar (32px high, 12px from the edges): scrolls sideways when the window is too narrow for every item -->
+<footer aria-label="Node status"
+  class="status-bar fixed bottom-3 inset-x-3 z-20 h-8 px-4 rounded-2xl flex items-center gap-4 overflow-x-auto whitespace-nowrap text-[11px] text-white/55">
+  <template v-if="chain">
+    <span class="flex items-center gap-2">
+      <span :class="$store.state.active_wallet ? 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]' : 'bg-white/20'" class="w-1.5 h-1.5 rounded-full shrink-0 transition-all"></span>
+      <span class="text-white/90 font-medium truncate max-w-[10rem]" :title="$store.state.active_wallet">{{ $store.state.active_wallet || 'No wallet selected' }}</span>
+    </span>
+    <span class="flex items-center gap-2">
+      <span>{{ blocks == headers ? 'Synced' : 'Syncing...' }}</span>
+      <span class="w-16 bg-white/[0.16] rounded-full h-1">
+        <span class="block h-1 rounded-full transition-all duration-500 progress-gradient" :style="{ width: get_sync_percent() + '%' }"></span>
+      </span>
+      <span :class="blocks == headers ? 'text-emerald-400' : 'text-violet-400'" class="font-semibold">{{ get_sync_percent() }}%</span>
+    </span>
+    <span>
+      <a href="https://blocks.nav.io" target="_blank" rel="noopener" class="hover:text-white/80 transition-colors">Blocks</a>
+      <span class="font-mono ml-1.5">
+        <span class="text-white/80">{{ blocks.toLocaleString() }}</span>
+        <span class="text-white/45 mx-1">/</span>
+        <span :class="blocks == headers ? 'text-emerald-400/70' : 'text-violet-400/70'">{{ headers.toLocaleString() }}</span>
+      </span>
+    </span>
+    <span v-if="lastBlockTime">Last block <span class="font-mono text-white/80 ml-1" :title="new Date(lastBlockTime * 1000).toLocaleString()">{{ format_time_ago(lastBlockTime) }}</span></span>
+    <span>Difficulty <span class="font-mono text-white/80 ml-1" :title="difficulty">{{ format_difficulty(difficulty) }}</span></span>
+    <span v-if="mempoolTxids.length">Mempool
+      <button type="button" @click="show_mempool()" class="font-mono text-violet-300 hover:text-violet-200 transition-colors focus:outline-none ml-1">{{ mempoolTxids.length }} tx</button>
+    </span>
+    <span class="flex items-center gap-4 ml-auto">
+      <router-link to="/peers" class="text-white/90 hover:text-white/80 transition-colors" :title="'Protocol: ' + networkinfo.protocolversion">
+        {{ networkinfo.connections ? networkinfo.connections + ' peer' + (networkinfo.connections > 1 ? 's' : '') : 'No peers' }}
+      </router-link>
+      <span class="capitalize font-medium">{{ chain }}</span>
+      <span v-if="networkinfo.subversion" class="flex items-center gap-1">
+        <span class="text-white/45">{{ formatSubversion(networkinfo.subversion) }}</span>
         <button v-if="latestRelease && isLatestVersion()" @click="show_release_notes(latestRelease, { upToDate: true })" type="button"
           class="text-emerald-400 hover:text-emerald-300 transition-colors focus:outline-none" title="You are using the latest version of Navio Core">
           <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-3 h-3">
@@ -671,59 +703,16 @@ v-show="state=='select_network'"
           </svg>
         </button>
       </span>
-  </div>
-  <div>
-      <div class="flex items-center justify-between mb-1.5">
-        <span class="text-[11px] text-white/60">{{ blocks == headers ? 'Synced' : 'Syncing...' }}</span>
-        <span :class="blocks == headers ? 'text-emerald-400' : 'text-violet-400'" class="text-[11px] font-semibold">{{ get_sync_percent() }}%</span>
-    </div>
-    <div class="bg-white/[0.16] rounded-full h-1">
-        <div class="h-1 rounded-full transition-all duration-500 progress-gradient" :style="{ width: get_sync_percent() + '%' }"></div>
-    </div>
-</div>
-<div class="flex items-center justify-between">
-  <span class="text-[11px] text-white/55 capitalize font-medium">{{ chain }}</span>
-  <router-link to="/peers" class="text-[11px] text-white/90 hover:text-white/80 transition-colors" :title="'Protocol: ' + networkinfo.protocolversion">
-    {{ networkinfo.connections ? networkinfo.connections + ' peer' + (networkinfo.connections > 1 ? 's' : '') : 'No peers' }}
-</router-link>
-</div>
-<div class="border-t border-white/[0.14] pt-2 flex items-center justify-between">
-  <a href="https://blocks.nav.io" target="_blank" rel="noopener" class="text-[11px] text-white/55 hover:text-white/80 transition-colors">Blocks</a>
-  <span class="text-[11px] font-mono">
-    <span class="text-white/80">{{ blocks.toLocaleString() }}</span>
-    <span class="text-white/45 mx-1">/</span>
-    <span :class="blocks == headers ? 'text-emerald-400/70' : 'text-violet-400/70'">{{ headers.toLocaleString() }}</span>
-</span>
-</div>
-<div class="pt-2 flex items-center justify-between">
-  <span class="text-[11px] text-white/55">Difficulty</span>
-  <span class="text-[11px] font-mono text-white/80" :title="difficulty">{{ format_difficulty(difficulty) }}</span>
-</div>
-<div v-if="lastBlockTime" class="pt-2 flex items-center justify-between">
-  <span class="text-[11px] text-white/55">Last block</span>
-  <span class="text-[11px] font-mono text-white/80" :title="new Date(lastBlockTime * 1000).toLocaleString()">{{ format_time_ago(lastBlockTime) }}</span>
-</div>
-<div v-if="mempoolTxids.length" class="pt-2 flex items-center justify-between">
-  <span class="text-[11px] text-white/55">Mempool</span>
-  <button type="button" @click="show_mempool()" class="text-[11px] font-mono text-violet-300 hover:text-violet-200 transition-colors focus:outline-none">
-    {{ mempoolTxids.length }} tx
-  </button>
-</div>
-</div>
-<div v-else class="flex items-center gap-2.5 px-1 py-2">
-    <svg class="w-4 h-4 text-violet-400 animate-spin shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+    </span>
+  </template>
+  <span v-else class="flex items-center gap-2">
+    <svg class="w-3.5 h-3.5 text-violet-400 animate-spin shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
       <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"/>
       <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/>
-  </svg>
-  <span class="text-xs text-white/90">Initializing...</span>
-</div>
-</div>
-
-</aside>
-
-<div class="sm:ml-64" :class="isWeb ? 'h-screen pt-16 sm:pt-0' : 'h-[calc(100vh-36px)] mt-9 pt-14 sm:pt-0'">
-  <router-view />
-</div>
+    </svg>
+    <span class="text-white/90">Initializing...</span>
+  </span>
+</footer>
 </div>
 
 
@@ -1728,7 +1717,8 @@ mounted()
 
     .sidebar-glass {
       background: linear-gradient(160deg, rgba(34, 26, 68, 0.96) 0%, rgba(22, 28, 58, 0.96) 100%);
-      border-right: 1px solid rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
   }
@@ -1757,12 +1747,14 @@ mounted()
       box-shadow: 0 0 8px rgba(139, 92, 246, 0.6);
   }
 
-  .status-glass {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+  .status-bar {
+      background: rgba(22, 24, 52, 0.98);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      scrollbar-width: none;
   }
+  .status-bar::-webkit-scrollbar { display: none; }
+  .status-bar > * { flex-shrink: 0; }
 
   .progress-gradient {
       background: linear-gradient(90deg, #7c3aed, #3b82f6);
