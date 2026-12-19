@@ -3,9 +3,9 @@
 		<template v-if="$store.state.active_wallet">
 			<div>
 				<!-- Balance Cards -->
-				<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-6">
+				<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 px-6 py-4">
 					<!-- Available -->
-					<div class="relative overflow-hidden rounded-xl p-6 border border-blue-500/20"
+					<div class="relative overflow-hidden rounded-xl px-5 py-4 border border-blue-500/20"
 					style="background: linear-gradient(135deg, rgba(37,99,235,0.12) 0%, rgba(139,92,246,0.08) 100%); backdrop-filter: blur(12px);">
 					<div class="pointer-events-none absolute -top-6 -right-6 w-28 h-28 bg-blue-500/10 rounded-full blur-2xl"></div>
 					<div class="flex items-center justify-between mb-2">
@@ -20,36 +20,36 @@
 						</span>
 					</div>
 					<template v-if="dataLoading">
-						<div class="skeleton h-8 w-36 rounded-md mb-4"></div>
-						<div class="space-y-2 border-t border-white/[0.18] pt-4">
-							<div class="flex justify-between text-sm items-center">
+						<div class="skeleton h-8 w-36 rounded-md mb-2.5"></div>
+						<div class="space-y-1 border-t border-white/[0.18] pt-2.5">
+							<div class="flex justify-between text-xs items-center">
 								<span class="text-white/65">Pending</span>
 								<div class="skeleton h-4 w-16 rounded"></div>
 							</div>
-							<div class="flex justify-between text-sm items-center">
+							<div class="flex justify-between text-xs items-center">
 								<span class="text-white/65" title="Immature staking coins will mature after 100 blocks.">Immature</span>
 								<div class="skeleton h-4 w-16 rounded"></div>
 							</div>
-							<div class="flex justify-between text-sm items-center border-t border-white/[0.18] pt-2">
+							<div class="flex justify-between text-xs items-center border-t border-white/[0.18] pt-1.5">
 								<span class="text-white/80 font-medium">Total</span>
 								<div class="skeleton h-4 w-20 rounded"></div>
 							</div>
 						</div>
 					</template>
 					<template v-else>
-						<div class="text-3xl font-bold bg-clip-text bg-gradient-to-br from-cyan-300 to-blue-500 text-transparent mb-4">
-							{{formatNumbers(balance.mine.trusted)}} <span class="text-lg">NAV</span>
+						<div class="text-2xl font-bold bg-clip-text bg-gradient-to-br from-cyan-300 to-blue-500 text-transparent mb-2.5">
+							{{formatNumbers(balance.mine.trusted)}} <span class="text-base">NAV</span>
 						</div>
-						<div class="space-y-2 border-t border-white/[0.18] pt-4">
-							<div class="flex justify-between text-sm">
+						<div class="space-y-1 border-t border-white/[0.18] pt-2.5">
+							<div class="flex justify-between text-xs">
 								<span class="text-white/65">Pending</span>
 								<span class="text-white/90">{{formatNumbers(balance.mine.untrusted_pending)}} NAV</span>
 							</div>
-							<div class="flex justify-between text-sm">
+							<div class="flex justify-between text-xs">
 								<span class="text-white/65" title="Immature staking coins will mature after 100 blocks.">Immature</span>
 								<span class="text-white/90">{{formatNumbers(balance.mine.immature)}} NAV</span>
 							</div>
-							<div class="flex justify-between text-sm border-t border-white/[0.18] pt-2">
+							<div class="flex justify-between text-xs border-t border-white/[0.18] pt-1.5">
 								<span class="text-white/80 font-medium">Total</span>
 								<span class="text-white font-semibold">{{formatNumbers(getTotal(balance))}} NAV</span>
 							</div>
@@ -62,70 +62,70 @@
 				</div>
 
 				<!-- Private Staking -->
-				<div class="relative overflow-hidden rounded-xl p-6 border border-violet-500/20"
+				<div class="relative overflow-hidden rounded-xl px-5 py-4 border border-violet-500/20"
 				style="background: linear-gradient(135deg, rgba(139,92,246,0.12) 0%, rgba(219,39,119,0.07) 100%); backdrop-filter: blur(12px);">
 				<div class="pointer-events-none absolute -top-6 -right-6 w-28 h-28 bg-violet-500/10 rounded-full blur-2xl"></div>
 				<div class="text-xs font-semibold uppercase tracking-widest text-violet-400/70 mb-2">Private Staking</div>
 				<template v-if="dataLoading">
-					<div class="skeleton h-8 w-36 rounded-md mb-4"></div>
-					<div class="space-y-2 border-t border-white/[0.18] pt-4">
-						<div class="flex justify-between text-sm items-center">
+					<div class="skeleton h-8 w-36 rounded-md mb-2.5"></div>
+					<div class="space-y-1 border-t border-white/[0.18] pt-2.5">
+						<div class="flex justify-between text-xs items-center">
 							<span class="text-white/65">Pending</span>
 							<div class="skeleton h-4 w-16 rounded"></div>
 						</div>
-						<div class="flex justify-between text-sm items-center">
+						<div class="flex justify-between text-xs items-center">
 							<span class="text-white/65">24H</span>
 							<div class="skeleton h-4 w-14 rounded"></div>
 						</div>
-						<div class="flex justify-between text-sm items-center">
+						<div class="flex justify-between text-xs items-center">
 							<span class="text-white/65">7D</span>
 							<div class="skeleton h-4 w-14 rounded"></div>
 						</div>
-						<div class="flex justify-between text-sm items-center">
+						<div class="flex justify-between text-xs items-center">
 							<span class="text-white/65">30D</span>
 							<div class="skeleton h-4 w-14 rounded"></div>
 						</div>
 					</div>
 				</template>
 				<template v-else>
-					<div class="text-3xl font-bold bg-clip-text bg-gradient-to-br from-violet-300 to-fuchsia-500 text-transparent mb-1">
-						{{formatNumbers(balance.mine.staked_commitment_balance)}} <span class="text-lg">NAV</span>
+					<div class="text-2xl font-bold bg-clip-text bg-gradient-to-br from-violet-300 to-fuchsia-500 text-transparent mb-1">
+						{{formatNumbers(balance.mine.staked_commitment_balance)}} <span class="text-base">NAV</span>
 					</div>
-					<div v-if="show_fiat_value" class="flex items-center gap-2 mb-4 min-h-[1.25rem]">
-						<span v-if="fiatValueStaking" class="text-sm text-white/70">≈ {{ fiatValueStaking }}</span>
+					<div v-if="show_fiat_value" class="flex items-center gap-2 mb-2.5 min-h-[1.25rem]">
+						<span v-if="fiatValueStaking" class="text-xs text-white/70">≈ {{ fiatValueStaking }}</span>
 						<span v-else-if="navPrice.loading" class="text-xs text-white/40">···</span>
 					</div>
-					<div v-else class="mb-4"></div>
-					<div class="space-y-2 border-t border-white/[0.18] pt-4">
-						<div class="flex justify-between text-sm">
+					<div v-else class="mb-2.5"></div>
+					<div class="space-y-1 border-t border-white/[0.18] pt-2.5">
+						<div class="flex justify-between text-xs">
 							<span class="text-white/65">Pending</span>
 							<span class="text-white/90">{{formatNumbers(balance.mine.pending_staked_commitment_balance)}} NAV</span>
 						</div>
-						<div class="flex justify-between text-sm">
+						<div class="flex justify-between text-xs">
 							<span class="text-white/65">24H</span>
 							<span :class="generateSums.day > 0 ? 'text-green-400 font-medium' : 'text-white/90'">
 								{{ generateSums.day > 0 ? '+' : '' }}{{ formatNav(generateSums.day) }} NAV
 							</span>
 						</div>
-						<div class="flex justify-between text-sm">
+						<div class="flex justify-between text-xs">
 							<span class="text-white/65">7D</span>
 							<span :class="generateSums.week > 0 ? 'text-green-400 font-medium' : 'text-white/90'">
 								{{ generateSums.week > 0 ? '+' : '' }}{{ formatNav(generateSums.week) }} NAV
 							</span>
 						</div>
-						<div class="flex justify-between text-sm">
+						<div class="flex justify-between text-xs">
 							<span class="text-white/65">30D</span>
 							<span :class="generateSums.month > 0 ? 'text-green-400 font-medium' : 'text-white/90'">
 								{{ generateSums.month > 0 ? '+' : '' }}{{ formatNav(generateSums.month) }} NAV
 							</span>
 						</div>
-						<div class="flex justify-between text-sm">
+						<div class="flex justify-between text-xs">
 							<span class="text-white/65">1 Year</span>
 							<span :class="generateSums.year > 0 ? 'text-green-400 font-medium' : 'text-white/90'">
 								{{ generateSums.year > 0 ? '+' : '' }}{{ formatNav(generateSums.year) }} NAV
 							</span>
 						</div>
-						<div class="flex justify-between text-sm">
+						<div class="flex justify-between text-xs">
 							<span class="text-white/65">ALL</span>
 							<span :class="generateSums.all > 0 ? 'text-green-400 font-medium' : 'text-white/90'">
 								{{ generateSums.all > 0 ? '+' : '' }}{{ formatNav(generateSums.all) }} NAV
@@ -137,11 +137,11 @@
 		</div>
 
 		<!-- Recent Transactions -->
-		<div class="px-6 pb-6">
+		<div class="px-6 pb-4">
 			<div class="relative overflow-hidden rounded-xl border border-white/[0.16]"
 			style="background: linear-gradient(160deg, rgba(34,26,68,0.7) 0%, rgba(22,28,58,0.7) 100%); backdrop-filter: blur(12px);">
 			<!-- header -->
-			<div class="flex items-center justify-between gap-2 px-6 py-4 border-b border-white/[0.16]">
+			<div class="flex items-center justify-between gap-2 px-6 py-3 border-b border-white/[0.16]">
 				<div class="flex items-center gap-2">
 					<div class="flex items-center justify-center w-7 h-7 rounded-lg bg-violet-500/15 border border-violet-500/20">
 						<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 text-violet-400">
@@ -157,34 +157,34 @@
 				<table class="w-full text-sm">
 					<thead>
 						<tr class="border-b border-white/[0.10]" style="background: rgba(255,255,255,0.04);">
-							<th class="px-4 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Type</th>
-							<th class="px-4 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Amount</th>
-							<th class="px-4 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Memo</th>
+							<th class="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Type</th>
+							<th class="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Amount</th>
+							<th class="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Memo</th>
 									<!--
-									<th class="px-4 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">To</th>
-								<th class="px-4 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Comment</th>
+									<th class="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">To</th>
+								<th class="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Comment</th>
 							-->
-							<th class="px-4 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40 whitespace-nowrap">Time</th>
-							<th class="px-4 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Block</th>
-							<th class="px-4 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Address</th>
-							<th class="px-4 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Label</th>
-							<th class="px-4 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Fee</th>
+							<th class="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40 whitespace-nowrap">Time</th>
+							<th class="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Block</th>
+							<th class="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Address</th>
+							<th class="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Label</th>
+							<th class="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Fee</th>
 						</tr>
 					</thead>
 					<tbody>
 						<tr v-for="n in 5" :key="n" class="border-b border-white/[0.14] last:border-0">
-							<td class="px-4 py-3"><div class="skeleton h-4 w-16 rounded"></div></td>
-							<td class="px-4 py-3"><div class="skeleton h-3.5 w-16 rounded"></div></td>
-							<td class="px-4 py-3"><div class="skeleton h-4 w-20 rounded"></div></td>
+							<td class="px-3 py-2.5"><div class="skeleton h-4 w-16 rounded"></div></td>
+							<td class="px-3 py-2.5"><div class="skeleton h-3.5 w-16 rounded"></div></td>
+							<td class="px-3 py-2.5"><div class="skeleton h-4 w-20 rounded"></div></td>
 									<!--
-									<td class="px-4 py-3"><div class="skeleton h-4 w-16 rounded"></div></td>
-									<td class="px-4 py-3"><div class="skeleton h-4 w-16 rounded"></div></td>
+									<td class="px-3 py-2.5"><div class="skeleton h-4 w-16 rounded"></div></td>
+									<td class="px-3 py-2.5"><div class="skeleton h-4 w-16 rounded"></div></td>
 							-->
-							<td class="px-4 py-3"><div class="skeleton h-3.5 w-14 rounded"></div></td>
-							<td class="px-4 py-3"><div class="skeleton h-4 w-10 rounded"></div></td>
-							<td class="px-4 py-3"><div class="skeleton h-3.5 w-16 rounded"></div></td>
-							<td class="px-4 py-3"><div class="skeleton h-4 w-12 rounded"></div></td>
-							<td class="px-4 py-3"><div class="skeleton h-3.5 w-10 rounded"></div></td>
+							<td class="px-3 py-2.5"><div class="skeleton h-3.5 w-14 rounded"></div></td>
+							<td class="px-3 py-2.5"><div class="skeleton h-4 w-10 rounded"></div></td>
+							<td class="px-3 py-2.5"><div class="skeleton h-3.5 w-16 rounded"></div></td>
+							<td class="px-3 py-2.5"><div class="skeleton h-4 w-12 rounded"></div></td>
+							<td class="px-3 py-2.5"><div class="skeleton h-3.5 w-10 rounded"></div></td>
 						</tr>
 					</tbody>
 				</table>
@@ -194,23 +194,23 @@
 				<table class="w-full text-sm">
 					<thead>
 						<tr class="border-b border-white/[0.10]" style="background: rgba(255,255,255,0.04);">
-							<th class="px-4 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Type</th>
-							<th class="px-4 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Amount</th>
-							<th class="px-4 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Memo</th>
+							<th class="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Type</th>
+							<th class="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Amount</th>
+							<th class="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Memo</th>
 									<!--
-									<th class="px-4 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">To</th>
-								<th class="px-4 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Comment</th>
+									<th class="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">To</th>
+								<th class="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Comment</th>
 							-->
-							<th class="px-4 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40 whitespace-nowrap">Time</th>
-							<th class="px-4 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Block</th>
-							<th class="px-4 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Address</th>
-							<th class="px-4 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Label</th>
-							<th class="px-4 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Fee</th>
+							<th class="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40 whitespace-nowrap">Time</th>
+							<th class="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Block</th>
+							<th class="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Address</th>
+							<th class="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Label</th>
+							<th class="px-3 py-2 text-left text-[10px] font-semibold uppercase tracking-widest text-white/40">Fee</th>
 						</tr>
 					</thead>
 					<tbody>
 						<tr v-for="(tx, index) in recentTxs" :key="index" class="border-b border-white/[0.14] last:border-0 hover:bg-violet-500/[0.05] transition-colors">
-							<td class="px-4 py-3">
+							<td class="px-3 py-2.5">
 								<div class="flex items-center gap-1.5">
 									<svg v-if="tx.category=='receive'" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-4 h-4 text-emerald-400 shrink-0">
 										<path stroke-linecap="round" stroke-linejoin="round" d="M19.5 13.5 12 21m0 0-7.5-7.5M12 21V3" />
@@ -244,38 +244,38 @@
 									}" class="text-xs capitalize">{{tx.category}}</span>
 								</div>
 							</td>
-							<td class="px-4 py-3">
-								<span :class="tx.amount > 0 ? 'text-green-400' : 'text-red-400'" class="text-sm font-medium">
+							<td class="px-3 py-2.5">
+								<span :class="tx.amount > 0 ? 'text-green-400' : 'text-red-400'" class="text-sm font-medium whitespace-nowrap">
 									{{ tx.amount > 0 ? '+' : '−' }}{{ formatNav(tx.amount) }} NAV
 								</span>
 							</td>
-							<td class="px-4 py-3 max-w-[10rem]">
+							<td class="px-3 py-2.5 max-w-[8rem]">
 								<span v-if="tx.memo" class="text-xs text-white/65 italic truncate block" :title="tx.memo">{{tx.memo}}</span>
 								<span v-else class="text-xs text-white/30">—</span>
 							</td>
 									<!--
-									<td class="px-4 py-3 max-w-[8rem]">
+									<td class="px-3 py-2.5 max-w-[8rem]">
 										<span v-if="tx.to" class="text-xs text-white/65 truncate block" :title="tx.to">{{tx.to}}</span>
 										<span v-else class="text-xs text-white/30">—</span>
 									</td>
-									<td class="px-4 py-3 max-w-[8rem]">
+									<td class="px-3 py-2.5 max-w-[8rem]">
 									</td>
 							-->
-							<td class="px-4 py-3 whitespace-nowrap">
+							<td class="px-3 py-2.5 whitespace-nowrap">
 								<span class="text-xs text-white/60" :title="format(tx.time,'DD.MM.YY HH:mm:ss')">{{timeAgo(tx.time)}}</span>
 							</td>
-							<td class="px-4 py-3">
+							<td class="px-3 py-2.5">
 								<span v-if="tx.blockheight" class="bg-yellow-500/10 border border-yellow-500/20 text-yellow-300 text-xs font-medium px-2 py-0.5 rounded">{{tx.blockheight}}</span>
 							</td>
-							<td class="px-4 py-3">
-								<span v-if="tx.address" class="text-xs text-white/60 font-mono">
+							<td class="px-3 py-2.5">
+								<span v-if="tx.address" class="text-xs text-white/60 font-mono whitespace-nowrap">
 									{{tx.address.substring(0,6)}}…{{tx.address.slice(-6)}}
 								</span>
 							</td>
-							<td class="px-4 py-3">
+							<td class="px-3 py-2.5">
 								<span v-if="tx.label" class="bg-blue-500/10 border border-blue-500/20 text-blue-300 text-xs font-medium px-2 py-0.5 rounded whitespace-nowrap">{{tx.label}}</span>
 							</td>
-							<td class="px-4 py-3 whitespace-nowrap">
+							<td class="px-3 py-2.5 whitespace-nowrap">
 								<span v-if="tx.fee !== undefined && tx.fee !== 0" class="text-xs text-orange-300/80 font-medium" :title="'Fee: ' + Math.abs(tx.fee) + ' NAV'">
 									{{ formatNav(tx.fee) }} NAV
 								</span>
